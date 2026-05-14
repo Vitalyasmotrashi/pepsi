@@ -1,0 +1,32 @@
+classDiagram
+    class IGraphic {
+        <<interface>>
+        +draw(int x, int y)* void
+    }
+    
+    class RealImage {
+        -filename: string
+        -width: int
+        -height: int
+        +RealImage(string name, int w, int h)
+        +draw(int x, int y) void
+    }
+    
+    class ImageProxy {
+        -filename: string
+        -width: int
+        -height: int
+        -x: int
+        -y: int
+        -realImage: RealImage*
+        +ImageProxy(string name, int w, int h, int startX, int startY)
+        +~ImageProxy()
+        +move(int dx, int dy) void
+        +doubleRightClick() void
+        +draw(int drawX, int drawY) void
+        +draw() void
+    }
+
+    IGraphic <|-- RealImage
+    IGraphic <|-- ImageProxy
+    ImageProxy o-- RealImage : contains >

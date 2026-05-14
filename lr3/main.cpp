@@ -6,20 +6,17 @@
 
 using namespace std;
 
-// ==========================================
-// КОМПОНЕНТ (Component)
-// Базовый класс для всех примитивов и составных объектов
-// ==========================================
+
 class FlightComponent {
 public:
     virtual int getLuggageWeight() = 0;
     virtual int getOverweight() = 0;
     virtual void printInfo() = 0;
     
-    // Операции для составных объектов (по умолчанию ничего не делают или возвращают ошибку)
+    // для составных 
     virtual void add(FlightComponent* c) {}
     
-    // Метод для снятия лишнего багажа. Возвращает сколько кг фактически было снято.
+    // снятие лишнего багажа. 
     virtual int removeExcessLuggage(int neededToRemove) {
         return 0; 
     }
@@ -27,11 +24,6 @@ public:
     virtual ~FlightComponent() {}
 };
 
-
-// ==========================================
-// ПРИМИТИВЫ (Leaves)
-// Объекты, у которых нет потомков
-// ==========================================
 
 class Pilot : public FlightComponent {
 public:
@@ -57,7 +49,7 @@ private:
 public:
     FirstClassPassenger(int w) : luggage(w) {}
     int getLuggageWeight() override { return luggage; }
-    int getOverweight() override { return 0; } // Без ограничений по багажу (перевеса нет)
+    int getOverweight() override { return 0; } 
     void printInfo() override {
         cout << "  [Пассажир: Первый класс] Багаж: " << luggage << " кг (перевеса нет)" << endl;
     }
@@ -69,7 +61,7 @@ private:
 public:
     BusinessClassPassenger(int w) : luggage(w) {}
     int getLuggageWeight() override { return luggage; }
-    int getOverweight() override { return max(0, luggage - 35); } // Бесплатно 35 кг
+    int getOverweight() override { return max(0, luggage - 35); } // бесплатно 35 кг
     void printInfo() override {
         cout << "  [Пассажир: Бизнес класс] Багаж: " << luggage 
              << " кг, Перевес (к оплате): " << getOverweight() << " кг" << endl;
@@ -84,7 +76,7 @@ public:
     EconomyClassPassenger(int w) : luggage(w), isLuggageRemoved(false) {}
     
     int getLuggageWeight() override { return isLuggageRemoved ? 0 : luggage; }
-    int getOverweight() override { return isLuggageRemoved ? 0 : max(0, luggage - 20); } // Бесплатно 20 кг
+    int getOverweight() override { return isLuggageRemoved ? 0 : max(0, luggage - 20); } // 20 кг
     
     void printInfo() override {
         if (isLuggageRemoved) {
@@ -96,20 +88,16 @@ public:
     }
 
     int removeExcessLuggage(int needed) override {
-        // Если багаж уже снят, или снимать больше не нужно
         if (isLuggageRemoved || needed <= 0 || luggage == 0) return 0;
         
-        // Снимаем весь багаж целиком
+        // багаж целиком
         isLuggageRemoved = true;
         return luggage;
     }
 };
 
 
-// ==========================================
-// СОСТАВНОЙ ОБЪЕКТ (Composite)
-// Содержит потомков (другие компоненты или примитивы)
-// ==========================================
+// Composite
 class CompositeSection : public FlightComponent {
 private:
     string name;
@@ -150,8 +138,7 @@ public:
         for (auto c : children) {
             if (needed <= 0) break;
             
-            // Только часть багажа будет снята (рекурсивный обход)
-            // Примитивы кроме эконома вернут 0.
+            // кроме эконома - 0
             int removed = c->removeExcessLuggage(needed);
             removedTotal += removed;
             needed -= removed;
@@ -166,13 +153,9 @@ public:
     }
 };
 
-// ==========================================
-// ГЛАВНАЯ ФУНКЦИЯ
-// ==========================================
 int main() {
-    srand(42); // Для воспроизводимости
+    srand(42); 
 
-    // Создаем самолет и секции (Составные объекты)
     CompositeSection* airplane = new CompositeSection("САМОЛЕТ ЦЕЛИКОМ");
     CompositeSection* crewSection = new CompositeSection("Экипаж");
     CompositeSection* firstClass = new CompositeSection("Первый класс (до 10 чел)");
@@ -184,18 +167,18 @@ int main() {
     airplane->add(businessClass);
     airplane->add(economyClass);
 
-    // Добавляем пилотов (2 по заданию)
+    // пилотов 2 по заданию
     for (int i = 0; i < 2; i++) crewSection->add(new Pilot());
-    // Добавляем стюардесс (6 по заданию)
+    // стюардесс 6 по заданию
     for (int i = 0; i < 6; i++) crewSection->add(new Stewardess());
 
-    // Добавляем пассажиров с багажом от 5 до 60 кг
+    // от 5 до 60 кг
     for (int i = 0; i < 5; i++)  firstClass->add(new FirstClassPassenger(  5 + rand() % 56 ));
     for (int i = 0; i < 10; i++) businessClass->add(new BusinessClassPassenger( 5 + rand() % 56 ));
     for (int i = 0; i < 30; i++) economyClass->add(new EconomyClassPassenger( 5 + rand() % 56 )); 
-    // ^ Взял 30 пассажиров эконома для наглядности (иначе консоль будет бесконечной)
+    // 30 эконома 
 
-    int maxAllowedLuggage = 600; // Лимит по весу в кг на рейс
+    int maxAllowedLuggage = 600; 
 
     cout << "\n================ КАРТА ЗАГРУЗКИ (ОЖИДАЕМАЯ) ================\n";
     airplane->printInfo();

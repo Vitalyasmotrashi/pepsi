@@ -1,0 +1,63 @@
+classDiagram
+    class FlightComponent {
+        <<abstract>>
+        +getLuggageWeight()* int
+        +getOverweight()* int
+        +printInfo()* void
+        +add(FlightComponent* c) void
+        +removeExcessLuggage(int neededToRemove) int
+    }
+
+    class Pilot {
+        +getLuggageWeight() int
+        +getOverweight() int
+        +printInfo() void
+    }
+
+    class Stewardess {
+        +getLuggageWeight() int
+        +getOverweight() int
+        +printInfo() void
+    }
+
+    class FirstClassPassenger {
+        -int luggage
+        +getLuggageWeight() int
+        +getOverweight() int
+        +printInfo() void
+    }
+
+    class BusinessClassPassenger {
+        -int luggage
+        +getLuggageWeight() int
+        +getOverweight() int
+        +printInfo() void
+    }
+
+    class EconomyClassPassenger {
+        -int luggage
+        -bool isLuggageRemoved
+        +getLuggageWeight() int
+        +getOverweight() int
+        +printInfo() void
+        +removeExcessLuggage(int needed) int
+    }
+
+    class CompositeSection {
+        -string name
+        -vector~FlightComponent*~ children
+        +add(FlightComponent* c) void
+        +getLuggageWeight() int
+        +getOverweight() int
+        +printInfo() void
+        +removeExcessLuggage(int needed) int
+    }
+
+    FlightComponent <|-- Pilot
+    FlightComponent <|-- Stewardess
+    FlightComponent <|-- FirstClassPassenger
+    FlightComponent <|-- BusinessClassPassenger
+    FlightComponent <|-- EconomyClassPassenger
+    FlightComponent <|-- CompositeSection
+    
+    CompositeSection o-- FlightComponent : contains

@@ -1,0 +1,50 @@
+classDiagram
+    class Transport {
+        +string type
+        +int maxCapacity
+        +int currentPassengers
+        +bool hasDriver
+        +string driverCategory
+        +int childSeats
+        +double totalTicketPrice
+        +info() void
+        +depart() void
+    }
+
+    class TransportBuilder {
+        <<abstract>>
+        #Transport* p
+        +createTransport()* void
+        +buildDriver()* void
+        +buildAdult(int count)* void
+        +buildChild(int count)* void
+        +buildBenefit(int count) void
+        +getResult() Transport*
+    }
+
+    class TaxiBuilder {
+        +createTransport() void
+        +buildDriver() void
+        +buildAdult(int count) void
+        +buildChild(int count) void
+    }
+
+    class BusBuilder {
+        +createTransport() void
+        +buildDriver() void
+        +buildAdult(int count) void
+        +buildChild(int count) void
+        +buildBenefit(int count) void
+    }
+
+    class TransportDirector {
+        +createFamilyTaxi(TransportBuilder& builder) Transport*
+        +createCityBus(TransportBuilder& builder) Transport*
+        +createDriverlessTransport(TransportBuilder& builder) Transport*
+        +createEmptyTransport(TransportBuilder& builder) Transport*
+    }
+
+    TransportBuilder <|-- TaxiBuilder
+    TransportBuilder <|-- BusBuilder
+    TransportBuilder o-- Transport : assembles / protects
+    TransportDirector o-- TransportBuilder : uses

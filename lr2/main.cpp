@@ -4,9 +4,7 @@
 
 using namespace std;
 
-// ==========================================
-// ПРОДУКТ (Сложный конструируемый объект)
-// ==========================================
+// ПРОДУКТ 
 class Transport {
 public:
     string type;
@@ -16,10 +14,10 @@ public:
     bool hasDriver = false;
     string driverCategory;
     
-    // Специфично для такси
+    // Специфично такси
     int childSeats = 0;
     
-    // Специфично для автобуса
+    // Специфично автобус
     double totalTicketPrice = 0.0;
 
     void info() {
@@ -48,9 +46,8 @@ public:
     }
 };
 
-// ==========================================
 // АБСТРАКТНЫЙ СТРОИТЕЛЬ
-// ==========================================
+
 class TransportBuilder {
 protected:
     Transport* p;
@@ -63,16 +60,15 @@ public:
     virtual void buildAdult(int count) = 0;
     virtual void buildChild(int count) = 0;
     
-    // Метод с реализацией по умолчанию ("пустой метод" по методичке)
-    // Так как льготники есть только в автобусе, такси этот метод просто игнорирует
+    // метод с реализацией по умолчанию 
     virtual void buildBenefit(int count) {} 
     
     virtual Transport* getResult() { return p; }
 };
 
-// ==========================================
+
 // КОНКРЕТНЫЙ СТРОИТЕЛЬ (Такси)
-// ==========================================
+
 class TaxiBuilder : public TransportBuilder {
 public:
     void createTransport() override {
@@ -98,13 +94,13 @@ public:
     void buildChild(int count) override {
         int toBoard = min(count, p->maxCapacity - p->currentPassengers);
         p->currentPassengers += toBoard;
-        p->childSeats += toBoard; // Для каждого ребенка ставим кресло
+        p->childSeats += toBoard; // для каждого ребенка - кресло
     }
 };
 
-// ==========================================
+
 // КОНКРЕТНЫЙ СТРОИТЕЛЬ (Автобус)
-// ==========================================
+
 class BusBuilder : public TransportBuilder {
 public:
     void createTransport() override {
@@ -125,29 +121,28 @@ public:
     void buildAdult(int count) override {
         int toBoard = min(count, p->maxCapacity - p->currentPassengers);
         p->currentPassengers += toBoard;
-        p->totalTicketPrice += toBoard * 100.0; // Взрослый билет: 100
+        p->totalTicketPrice += toBoard * 100.0; 
     }
     
     void buildChild(int count) override {
         int toBoard = min(count, p->maxCapacity - p->currentPassengers);
         p->currentPassengers += toBoard;
-        p->totalTicketPrice += toBoard * 50.0; // Детский билет: 50
+        p->totalTicketPrice += toBoard * 50.0; 
     }
     
     void buildBenefit(int count) override {
         int toBoard = min(count, p->maxCapacity - p->currentPassengers);
         p->currentPassengers += toBoard;
-        p->totalTicketPrice += toBoard * 70.0; // Льготный билет: 70
+        p->totalTicketPrice += toBoard * 70.0; 
     }
 };
 
-// ==========================================
+
 // РАСПОРЯДИТЕЛЬ (Director)
-// ==========================================
-// Здесь инкапсулируются алгоритмы (рецепты) поэтапного построения.
+
 class TransportDirector {
 public:
-    // "Собрать" семейное такси: водитель, 2 взрослых, 2 ребенка
+    // семейное такси: водитель, 2 взрослых, 2 ребенка
     Transport* createFamilyTaxi(TransportBuilder& builder) {
         builder.createTransport();
         builder.buildDriver();
@@ -156,17 +151,17 @@ public:
         return builder.getResult();
     }
 
-    // "Собрать" утренний городской автобус
+    // "собрать" утренний городской автобус
     Transport* createCityBus(TransportBuilder& builder) {
         builder.createTransport();
         builder.buildDriver();
         builder.buildAdult(15);
-        builder.buildBenefit(10); // Льготники
+        builder.buildBenefit(10); // льготники
         builder.buildChild(5);
         return builder.getResult();
     }
     
-    // Машина без водителя (тест ошибки отправления)
+    // машина без водителя (тест ошибки отправления)
     Transport* createDriverlessTransport(TransportBuilder& builder) {
         builder.createTransport();
         builder.buildAdult(3);
@@ -174,11 +169,11 @@ public:
         return builder.getResult();
     }
     
-    // Пустая машина (тест ошибки отправления)
+    // пустая машина (тест ошибки отправления)
     Transport* createEmptyTransport(TransportBuilder& builder) {
         builder.createTransport();
         builder.buildDriver();
-        // Пассажиров нет
+        // пассажиров нет
         return builder.getResult();
     }
 };

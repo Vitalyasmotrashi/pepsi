@@ -1,18 +1,15 @@
 #include <iostream>
 #include <string>
 
-// ==========================================
-// ПАТТЕРН "ОДИНОЧКА" (Singleton)
-// ==========================================
 
-// Базовый класс водителя
+// базовый 
 class Driver {
 public:
     virtual std::string getCategory() const = 0;
     virtual ~Driver() {}
 };
 
-// Водитель такси (Singleton Мэйерса)
+// Singleton Мэйерса
 class TaxiDriver : public Driver {
 private:
     TaxiDriver() {}
@@ -27,7 +24,7 @@ public:
     std::string getName() const { return "Таксист Джо"; }
 };
 
-// Водитель автобуса (Singleton Мэйерса)
+
 class BusDriver : public Driver {
 private:
     BusDriver() {}
@@ -42,11 +39,9 @@ public:
     std::string getName() const { return "Водитель автобуса Боб"; }
 };
 
-// ==========================================
-// ПАТТЕРН "АБСТРАКТНАЯ ФАБРИКА" (Abstract Factory)
-// ==========================================
+// Abstract Factory
 
-// Абстрактный продукт A (Транспортное средство)
+// абстрактный продукт 
 class Vehicle {
 protected:
     int capacity;
@@ -89,19 +84,19 @@ public:
     }
 };
 
-// Конкретный продукт (Такси)
+// конкретный 
 class Taxi : public Vehicle {
 public:
     Taxi() : Vehicle(4) {}
 };
 
-// Конкретный продукт (Автобус)
+// конкретный 
 class Bus : public Vehicle {
 public:
     Bus() : Vehicle(30) {}
 };
 
-// Абстрактная фабрика
+// абстрактная фабрика
 class TransportFactory {
 public:
     virtual Vehicle* createVehicle() = 0;
@@ -109,52 +104,49 @@ public:
     virtual ~TransportFactory() {}
 };
 
-// Конкретная фабрика такси
+// конкретная фабрика
 class TaxiFactory : public TransportFactory {
 public:
     Vehicle* createVehicle() override {
         return new Taxi();
     }
     Driver* getDriver() override {
-        return &TaxiDriver::getInstance(); // Получаем водителя из Singleton
+        return &TaxiDriver::getInstance(); // водитель из singleton
     }
 };
 
-// Конкретная фабрика автобусов
+// конкретная фабрика
 class BusFactory : public TransportFactory {
 public:
     Vehicle* createVehicle() override {
         return new Bus();
     }
     Driver* getDriver() override {
-        return &BusDriver::getInstance(); // Получаем водителя из Singleton
+        return &BusDriver::getInstance(); // водитель из singleton
     }
 };
 
-// ==========================================
-// ОСНОВНАЯ ПРОГРАММА
-// ==========================================
 
 void simulate(TransportFactory& factory) {
     Vehicle* vehicle = factory.createVehicle();
     Driver* driver = factory.getDriver();
     
-    // Пытаемся поехать пустой машиной без водителя
+    // ехать пустой машиной без водителя
     vehicle->depart();
 
-    // Садим водителя
+    // с водителя
     vehicle->assignDriver(driver);
     
-    // Пытаемся посадить второго (того же или другого, неважно, главное что место занято)
+    // посадка 2го
     vehicle->assignDriver(driver);
 
-    // Пытаемся поехать без пассажиров
+    // ехать без пассажиров
     vehicle->depart();
 
-    // Садим пассажиров
+    // с пассажирами
     vehicle->addPassengers(2);
     
-    // Едем!
+    // 
     vehicle->depart();
 
     std::cout << "---------------------------------------" << std::endl;
@@ -172,10 +164,10 @@ int main() {
     Vehicle* bus = busFactory.createVehicle();
     Driver* busDriver = busFactory.getDriver();
     
-    // Садим в автобус толпу
+    // толпа в абобусе
     bus->assignDriver(busDriver);
     bus->addPassengers(15);
-    bus->addPassengers(20); // Превышение лимита (15+20=35 > 30)
+    bus->addPassengers(20); // 15+20 > 30
     bus->depart();
     
     delete bus;
